@@ -1,26 +1,15 @@
-# Python cache
 __pycache__/
 *.py[cod]
-
-# Virtual environments
 venv/
 .venv/
-
-# Local secrets
 .env
 .env.*
 !.env.example
-
-# Local database
 db.sqlite3
 db.sqlite3-journal
-
-# Student uploads and generated files
 uploads/
 media/
 staticfiles/
-
-# Editor and operating system files
 .vscode/
 .idea/
 .DS_Store
