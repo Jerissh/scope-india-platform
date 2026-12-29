@@ -1,0 +1,264 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Student Login</title>
+
+    <link rel="stylesheet"
+          href="{% static 'css/main.css' %}">
+
+</head>
+
+
+<body>
+<div id="up_button" onclick="scrollToTop()">
+		<svg width="24" fill="currentColor" viewBox="0 0 16 16">
+			<path fill-rule="evenodd"
+				d="M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8m15 0A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-7.5 3.5a.5.5 0 0 1-1 0V5.707L5.354 7.854a.5.5 0 1 1-.708-.708l3-3a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 5.707z" />
+		</svg>
+	</div>
+	<div id="call_float_icons">
+		<a href="image-gallery-scope-india.html" title="Watch SCOPE INDIA through photos and videos!">
+			<img src="{% static 'images/gallery-scope-india.webp' %}" alt="SCOPE INDIA Gallery" />
+		</a>
+		<a href="https://www.instagram.com/scopeindia/" target="_blank" title="Follow SCOPE INDIA on Instagram!">
+			<img src="{% static 'images/instagram-scope-india.png' %}" alt="SCOPE INDIA Instagram" />
+		</a>
+		<a href="tel:+919745936073" title="Call SCOPE INDIA in just a click!">
+			<img src="{% static 'images/callnow-scope-india.webp' %}" alt="Call SCOPE INDIA" />
+		</a>
+		<a href="https://wa.me/+919745936073" target="_blank" title="Talk to our student care team on WhatsApp!">
+			<img src="{% static 'images/whatsapp-scope-india.webp' %}" alt="Call SCOPE INDIA" />
+		</a>
+		<!-- <img id="mobile_menu_button" src="{% static 'images/mobile-menu-icon-scopeindia.webp' %}" alt="Main Menu" title="Click for the site Menu!" width="50px"> -->
+		<svg id="mobile_menu_button" xmlns="http://www.w3.org/2000/svg" fill="#fff" class="bi bi-list"
+			viewBox="0 0 16 16">
+			<path fill-rule="evenodd"
+				d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5" />
+		</svg>
+	</div>
+	<section id="container_header">
+		<div>
+			<div id="container_logo">
+				<a href="index.html" target="_self" class="current"><img id="logo" src="{% static 'images/scopeindia-logo.webp' %}"
+						alt="SCOPE INDIA logo"
+						title="SCOPE INDIA, Center for Software, Networking, and Cloud education from Kerala and Tamil Nadu" /></a>
+			</div>
+			<div id="container_google_star">
+				<a href="scope-india-reviews.html">
+					<img id="google_star" src="{% static 'images/google-rating-scope-india.webp' %}" width="200px"
+						title="SCOPE INDIA is a 5 star rated institute">
+				</a>
+			</div>
+		</div>
+		<div style="clear:both"></div>
+
+<!-- ================= LOGIN TITLE ================= -->
+
+<section class="login-page-title">
+
+    <h1>Student Login</h1>
+
+</section>
+
+
+
+<!-- ================= LOGIN FORM ================= -->
+
+<main class="login-main">
+
+    <div class="login-card">
+
+
+        <!-- TITLE -->
+
+        <h2>Welcome Back!</h2>
+
+        <p class="login-subtitle">
+            Login to access your Student Dashboard
+        </p>
+
+
+
+            {% if messages %}
+    {% for message in messages %}
+        {% if message.tags == 'error' %}
+            <p style="color: red;">
+                {{ message }}
+            </p>
+        {% endif %}
+
+    {% endfor %}
+    {% endif %}
+
+
+
+        <!-- FORM -->
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+
+            <!-- EMAIL -->
+
+            <div class="login-form-group">
+
+                <label for="email">
+                    Email
+                </label>
+
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Enter your email"
+                    required
+                >
+
+            </div>
+
+
+
+            <!-- PASSWORD -->
+
+            <div class="login-form-group">
+
+                <label for="password">
+                    Password
+                </label>
+
+
+                <div class="login-password-box">
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        required
+                    >
+
+
+                    <span
+                        class="login-show-password"
+                        onclick="togglePassword()">
+
+                        👁
+
+                    </span>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- KEEP ME LOGGED IN + FORGOT PASSWORD -->
+
+            <div class="login-options">
+
+
+                <label class="login-remember" >
+
+                    <input
+                        type="checkbox"
+                        name="remember"
+                        value="yes"
+                    >
+
+                    Keep me logged in
+
+                </label>
+
+
+                <a href="{% url 'forgot_password' %}" class="login-forgot">
+                Forgot Password?
+                </a>
+
+
+            </div>
+
+
+
+            <!-- LOGIN BUTTON -->
+
+            <button
+                type="submit"
+                class="login-btn">
+
+                LOGIN
+
+            </button>
+
+
+
+            <!-- FIRST TIME LOGIN -->
+
+            <div class="first-login">
+
+                <p>
+                    First time logging in?
+                </p>
+
+
+                <a href="{% url 'register' %}" class="login-register">
+                    Generate Password via Email (Register Here)
+                </a>
+
+            </div>
+
+
+        </form>
+
+
+    </div>
+
+</main>
+
+
+
+<!-- ================= PASSWORD SHOW/HIDE ================= -->
+
+<script>
+
+function togglePassword() {
+
+    const password =
+        document.getElementById("password");
+
+    const icon =
+        document.querySelector(".login-show-password");
+
+
+    if (password.type === "password") {
+
+        password.type = "text";
+
+        icon.textContent = "🙈";
+
+    }
+    else {
+
+        password.type = "password";
+
+        icon.textContent = "👁";
+
+    }
+
+}
+
+</script>
+
+
+</body>
+
+</html>

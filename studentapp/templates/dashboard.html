@@ -1,0 +1,656 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Dashboard - SCOPE INDIA</title>
+
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+
+<body class="student-dashboard">
+
+<!-- SIDEBAR -->
+<aside class="dashboard-sidebar">
+
+    <div class="dashboard-brand">
+        <img src="{% static 'images/scopeindia-logo.webp' %}"
+             alt="SCOPE INDIA">
+        <p>STUDENT PORTAL</p>
+    </div>
+
+    <div class="dashboard-user">
+        <div class="dashboard-avatar">S</div>
+        <div>
+            <h3>{{ student.firstname }}</h3>
+            <p>Student Account</p>
+        </div>
+    </div>
+
+    <nav class="dashboard-menu">
+
+        <a class="dashboard-menu-item {% if section == 'overview' %}active{% endif %}"
+           href="{% url 'dashboard' %}?section=overview">
+            <span>⌂</span> Dashboard
+        </a>
+
+        <a class="dashboard-menu-item {% if section == 'courses' %}active{% endif %}"
+           href="{% url 'dashboard' %}?section=courses">
+            <span>▤</span> Search Courses
+        </a>
+
+        <a class="dashboard-menu-item {% if section == 'picked' %}active{% endif %}"
+           href="{% url 'dashboard' %}?section=picked">
+            <span>✓</span> Picked Courses
+            <span class="menu-count">{{ picked_count }}</span>
+        </a>
+
+        <a class="dashboard-menu-item {% if section == 'profile' %}active{% endif %}"
+           href="{% url 'dashboard' %}?section=profile">
+            <span>♙</span> Edit Profile
+        </a>
+
+        <a class="dashboard-menu-item {% if section == 'password' %}active{% endif %}"
+           href="{% url 'dashboard' %}?section=password">
+            <span>⚿</span> Change Password
+        </a>
+
+    </nav>
+
+    <div class="dashboard-sidebar-bottom">
+        <a href="{% url 'logout' %}" class="dashboard-logout">
+            <span>↪</span> Logout
+        </a>
+    </div>
+
+</aside>
+
+
+<!-- MAIN CONTENT -->
+<main class="dashboard-content">
+
+    <header class="dashboard-topbar">
+        <div>
+            <h1>Student Dashboard</h1>
+            <p>Welcome to your SCOPE INDIA student portal.</p>
+        </div>
+
+        <div class="dashboard-topbar-label">
+            STUDENT PORTAL
+        </div>
+    </header>
+
+
+    <!-- MESSAGES -->
+    {% if messages %}
+        {% for message in messages %}
+            <p class="dashboard-message">{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+
+    <!-- OVERVIEW -->
+    {% if section == 'overview' %}
+
+    <section class="dashboard-section">
+
+        <div class="dashboard-welcome">
+            <div>
+                <span class="dashboard-eyebrow">
+                    YOUR LEARNING SPACE
+                </span>
+
+                <h2>Welcome back, {{ student.firstname }}!</h2>
+
+                <p>
+                    Explore courses and manage your learning journey.
+                </p>
+
+                <a href="{% url 'dashboard' %}?section=courses"
+                   class="dashboard-primary-btn">
+                    Explore Courses →
+                </a>
+            </div>
+
+            <div class="welcome-decoration">S</div>
+        </div>
+
+
+        <!-- STATISTICS -->
+        <div class="dashboard-stat-grid">
+
+            <div class="dashboard-stat-card">
+                <span class="stat-icon">▤</span>
+                <p>Available Courses</p>
+                <h3>{{ available_count }}</h3>
+            </div>
+
+            <div class="dashboard-stat-card">
+                <span class="stat-icon">✓</span>
+                <p>Picked Courses</p>
+                <h3>{{ picked_count }}</h3>
+            </div>
+
+            <div class="dashboard-stat-card">
+                <span class="stat-icon">♙</span>
+                <p>Account Status</p>
+
+                <h3 class="status-active">
+                    {% if student.is_verified %}
+                        Active
+                    {% else %}
+                        Pending
+                    {% endif %}
+                </h3>
+            </div>
+
+        </div>
+
+
+        <!-- OVERVIEW COURSES -->
+        <div class="dashboard-panel">
+
+            <div class="dashboard-panel-heading">
+                <div>
+                    <h2>Explore Our Courses</h2>
+                    <p>Find a course that matches your career goals.</p>
+                </div>
+
+                <a class="dashboard-text-btn"
+                   href="{% url 'dashboard' %}?section=courses">
+                    View all →
+                </a>
+            </div>
+
+            <div class="dashboard-course-grid">
+
+                {% for course in overview_courses %}
+
+                <article class="dashboard-course-card">
+
+                    <div class="course-card-top">
+                        <span class="course-card-icon">▤</span>
+
+                        <span class="course-badge">
+                            {% if course.name in picked_course_names %}
+                                Signed Up
+                            {% else %}
+                                Available
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <h3>{{ course.name }}</h3>
+
+                    <p class="course-description">
+                        {{ course.description }}
+                    </p>
+
+                    <div class="course-details">
+                        <div>
+                            <span>Duration</span>
+                            <strong>{{ course.duration }}</strong>
+                        </div>
+
+                        <div>
+                            <span>Course Fee</span>
+                            <strong>₹{{ course.fee }}</strong>
+                        </div>
+                    </div>
+
+                    {% if course.name in picked_course_names %}
+
+                        <a href="{% url 'dashboard' %}?section=picked"
+                           class="dashboard-picked-btn">
+                            ✓ Signed Up
+                        </a>
+
+                    {% else %}
+
+                        <form method="POST"
+                              action="{% url 'dashboard' %}">
+                            {% csrf_token %}
+
+                            <input type="hidden"
+                                   name="course_id"
+                                   value="{{ course.pk }}">
+
+                            <button type="submit"
+                                    class="dashboard-primary-btn">
+                                Sign Up for Course
+                            </button>
+                        </form>
+
+                    {% endif %}
+
+                </article>
+
+                {% empty %}
+                    <p>No courses available yet.</p>
+                {% endfor %}
+
+            </div>
+        </div>
+
+    </section>
+    {% endif %}
+
+
+    <!-- SEARCH COURSES: TEMPLATE ONLY -->
+    {% if section == 'courses' %}
+
+    <section class="dashboard-section">
+
+        <div class="dashboard-panel">
+
+            <div class="dashboard-panel-heading">
+                <div>
+                    <h2>Search Courses</h2>
+                    <!-- <p>This section is reserved for future implementation.</p> -->
+                </div>
+            </div>
+            <div class="dashboard-course-grid">
+
+                {% for course in courses %}
+
+                <article class="dashboard-course-card">
+
+                    <div class="course-card-top">
+                        <span class="course-card-icon">▤</span>
+
+                        <span class="course-badge">
+                            {% if course.name in picked_course_names %}
+                                Signed Up
+                            {% else %}
+                                Available
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <h3>{{ course.name }}</h3>
+
+                    <p class="course-description">
+                        {{ course.description }}
+                    </p>
+
+                    <div class="course-details">
+                        <div>
+                            <span>Duration</span>
+                            <strong>{{ course.duration }}</strong>
+                        </div>
+
+                        <div>
+                            <span>Course Fee</span>
+                            <strong>₹{{ course.fee }}</strong>
+                        </div>
+                    </div>
+
+                    {% if course.name in picked_course_names %}
+
+                        <a href="{% url 'dashboard' %}?section=picked"
+                           class="dashboard-picked-btn">
+                            ✓ Signed Up
+                        </a>
+
+                    {% else %}
+
+                        <form method="POST"
+                              action="{% url 'dashboard' %}">
+                            {% csrf_token %}
+
+                            <input type="hidden"
+                                   name="course_id"
+                                   value="{{ course.pk }}">
+
+                            <button type="submit"
+                                    class="dashboard-primary-btn">
+                                Sign Up for Course
+                            </button>
+                        </form>
+
+                    {% endif %}
+
+                </article>
+
+                {% empty %}
+                    <p>No courses available yet.</p>
+                {% endfor %}
+
+            </div>
+        </div>
+
+    </section>
+    {% endif %}
+            
+
+
+    <!-- PICKED COURSES -->
+    {% if section == 'picked' %}
+
+    <section class="dashboard-section">
+
+        <div class="dashboard-panel">
+
+            <div class="dashboard-panel-heading">
+                <div>
+                    <h2>My Picked Courses</h2>
+                    <p>Courses you have signed up for.</p>
+                </div>
+            </div>
+
+            <div class="dashboard-course-grid">
+
+                {% for course in pickedcourses %}
+
+                <article class="dashboard-course-card">
+
+                    <div class="course-card-top">
+                        <span class="course-card-icon">▤</span>
+                        <span class="course-badge">Signed Up</span>
+                    </div>
+
+                    <h3>{{ course.name }}</h3>
+
+                    <p class="course-description">
+                        {{ course.description }}
+                    </p>
+
+                    <div class="course-details">
+                        <div>
+                            <span>Duration</span>
+                            <strong>{{ course.duration }}</strong>
+                        </div>
+
+                        <div>
+                            <span>Course Fee</span>
+                            <strong>₹{{ course.fee }}</strong>
+                        </div>
+                    </div>
+
+                </article>
+
+                {% empty %}
+
+                <div class="dashboard-empty">
+                    <span>▤</span>
+                    <h3>No courses picked yet</h3>
+
+                    <p>
+                        Explore courses from the Dashboard section
+                        and sign up to see them here.
+                    </p>
+
+                    <a href="{% url 'dashboard' %}?section=overview"
+                       class="dashboard-primary-btn">
+                        Back to Dashboard
+                    </a>
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </section>
+
+    {% endif %}
+
+
+    <!-- EDIT PROFILE: DISPLAY ONLY -->
+   
+<!-- EDIT PROFILE -->
+{% if section == 'profile' %}
+
+<section class="dashboard-section">
+
+    <div class="dashboard-panel">
+
+        <div class="dashboard-panel-heading">
+            <div>
+                <h2>Edit Profile</h2>
+                <p>Update your personal information below.</p>
+            </div>
+        </div>
+
+        <form method="POST" action="{% url 'profile' %}"
+              class="profile-edit-form">
+
+            {% csrf_token %}
+
+            <input type="hidden" name="action" value="update_profile">
+
+            <div class="profile-form-grid">
+
+                <div class="profile-form-group">
+                    <label for="firstname">First Name *</label>
+                    <input type="text"
+                           id="firstname"
+                           name="firstname"
+                           value="{{ student.firstname }}"
+                           maxlength="40"
+                           required>
+                </div>
+
+                <div class="profile-form-group">
+                    <label for="lastname">Last Name *</label>
+                    <input type="text"
+                           id="lastname"
+                           name="lastname"
+                           value="{{ student.lastname }}"
+                           maxlength="40"
+                           required>
+                </div>
+
+                <div class="profile-form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email"
+                           id="email"
+                           value="{{ student.email }}"
+                           readonly>
+                    <small>Email cannot be changed here.</small>
+                </div>
+
+                <div class="profile-form-group">
+                    <label for="phonenumber">Phone Number *</label>
+                    <input type="tel"
+                           id="phonenumber"
+                           name="phonenumber"
+                           value="{{ student.phonenumber }}"
+                           maxlength="15"
+                           required>
+                </div>
+
+                <div class="profile-form-group">
+                    <label for="dateofbirth">Date of Birth *</label>
+                    <input type="date"
+                           id="dateofbirth"
+                           name="dateofbirth"
+                           value="{{ student.dateofbirth|date:'Y-m-d' }}"
+                           required>
+                </div>
+
+                <div class="profile-form-group">
+                    <label for="gender">Gender *</label>
+                    <select id="gender" name="gender" required>
+                        <option value="">Select Gender</option>
+                        <option value="Male"
+                            {% if student.gender == 'Male' %}selected{% endif %}>
+                            Male
+                        </option>
+                        <option value="Female"
+                            {% if student.gender == 'Female' %}selected{% endif %}>
+                            Female
+                        </option>
+                        <option value="Other"
+                            {% if student.gender == 'Other' %}selected{% endif %}>
+                            Other
+                        </option>
+                    </select>
+                </div>
+
+                <div class="profile-form-group">
+                    <label for="country">Country *</label>
+                    <input type="text"
+                           id="country"
+                           name="country"
+                           value="{{ student.country }}"
+                           maxlength="30"
+                           required>
+                </div>
+
+                <div class="profile-form-group">
+                    <label for="state">State *</label>
+                    <input type="text"
+                           id="state"
+                           name="state"
+                           value="{{ student.state }}"
+                           maxlength="30"
+                           required>
+                </div>
+
+                <div class="profile-form-group">
+                    <label for="city">City *</label>
+                    <input type="text"
+                           id="city"
+                           name="city"
+                           value="{{ student.city }}"
+                           maxlength="30"
+                           required>
+                </div>
+
+                <div class="profile-form-group profile-full-width">
+                    <label for="hobbies">Hobbies</label>
+                    <textarea id="hobbies"
+                              name="hobbies"
+                              maxlength="100"
+                              rows="3">{{ student.hobbies }}</textarea>
+                </div>
+
+            </div>
+
+            <div class="profile-form-actions">
+                <a href="{% url 'dashboard' %}?section=overview"
+                   class="profile-cancel-btn">
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        class="dashboard-primary-btn">
+                    Save Changes
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+{% endif %}
+
+
+
+    <!-- CHANGE PASSWORD: PLACEHOLDER -->
+    
+{% if section == 'password' %}
+
+<section class="dashboard-section">
+
+    <div class="dashboard-panel">
+
+        <div class="dashboard-panel-heading">
+            <div>
+                <h2>Change Password</h2>
+                <p>Update your account password securely.</p>
+            </div>
+        </div>
+
+        <form method="POST"
+              action="{% url 'changepass' %}"
+              class="profile-edit-form">
+
+            {% csrf_token %}
+
+            <div class="profile-form-grid">
+
+                <div class="profile-form-group profile-full-width">
+                    <label for="current_password">
+                        Current Password *
+                    </label>
+
+                    <input type="password"
+                           id="current_password"
+                           name="current_password"
+                           placeholder="Enter your current password"
+                           autocomplete="current-password"
+                           required>
+                </div>
+
+                <div class="profile-form-group">
+                    <label for="new_password">
+                        New Password *
+                    </label>
+
+                    <input type="password"
+                           id="new_password"
+                           name="new_password"
+                           placeholder="Enter your new password"
+                           minlength="8"
+                           autocomplete="new-password"
+                           required>
+                    <small>Use at least 8 characters.</small>
+                </div>
+
+                <div class="profile-form-group">
+                    <label for="confirm_password">
+                        Confirm New Password *
+                    </label>
+
+                    <input type="password"
+                           id="confirm_password"
+                           name="confirm_password"
+                           placeholder="Confirm your new password"
+                           minlength="8"
+                           autocomplete="new-password"
+                           required>
+                </div>
+
+            </div>
+
+            <div class="profile-form-actions">
+
+                <a href="{% url 'dashboard' %}?section=overview"
+                   class="profile-cancel-btn">
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        class="dashboard-primary-btn">
+                    Change Password
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+{% endif %}
+
+
+
+    <footer class="dashboard-footer">
+        © 2026 SCOPE INDIA. All Rights Reserved.
+    </footer>
+
+</main>
+
+</body>
+</html>

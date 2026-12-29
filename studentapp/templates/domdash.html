@@ -1,0 +1,512 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - SCOPE INDIA</title>
+
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+
+<body class="student-dashboard">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="dashboard-sidebar">
+
+        <div class="dashboard-brand">
+            <img src="{% static 'images\scopeindia-logo.webp' %}"
+                 alt="SCOPE INDIA">
+            <p>STUDENT PORTAL</p>
+        </div>
+
+        <div class="dashboard-user">
+            <div class="dashboard-avatar">S</div>
+            <div>
+                <h3>{{ request.session.user_email|default:"Student" }}</h3>
+                <p>Student Account</p>
+            </div>
+        </div>
+
+        <nav class="dashboard-menu">
+            <button class="dashboard-menu-item active"
+                    onclick="showSection('overview', this)">
+                <span>⌂</span> Dashboard
+            </button>
+
+            <button class="dashboard-menu-item"
+                    onclick="showSection('courses', this)">
+                <span>▤</span> Search Courses
+            </button>
+
+            <button class="dashboard-menu-item"
+                    onclick="showSection('picked', this)">
+                <span>✓</span> Picked Courses
+                <span class="menu-count" id="pickedCount">0</span>
+            </button>
+
+            <button class="dashboard-menu-item"
+                    onclick="showSection('profile', this)">
+                <span>♙</span> Edit Profile
+            </button>
+
+            <button class="dashboard-menu-item"
+                    onclick="showSection('password', this)">
+                <span>⚿</span> Change Password
+            </button>
+        </nav>
+
+        <div class="dashboard-sidebar-bottom">
+            <a href="{% url 'logout' %}" class="dashboard-logout">
+                <span>↪</span> Logout
+            </a>
+        </div>
+
+    </aside>
+
+
+    <!-- RIGHT CONTENT -->
+    <main class="dashboard-content">
+
+        <header class="dashboard-topbar">
+            <div>
+                <h1 id="pageTitle">Student Dashboard</h1>
+                <p>Welcome to your SCOPE INDIA student portal.</p>
+            </div>
+            <div class="dashboard-topbar-label">STUDENT PORTAL</div>
+        </header>
+
+
+        <!-- OVERVIEW -->
+        <section id="overview" class="dashboard-section">
+
+            <div class="dashboard-welcome">
+                <div>
+                    <span class="dashboard-eyebrow">YOUR LEARNING SPACE</span>
+                    <h2>Welcome back, {{ request.session.user_name|default:"Student" }}!</h2>
+                    <p>Explore courses and manage your learning journey.</p>
+                    <button class="dashboard-primary-btn"
+                            onclick="openSection('courses')">
+                        Explore Courses →
+                    </button>
+                </div>
+                <div class="welcome-decoration">S</div>
+            </div>
+
+            <div class="dashboard-stat-grid">
+                <div class="dashboard-stat-card">
+                    <span class="stat-icon">▤</span>
+                    <p>Available Courses</p>
+                    <h3 id="availableCount">3</h3>
+                </div>
+
+                <div class="dashboard-stat-card">
+                    <span class="stat-icon">✓</span>
+                    <p>Picked Courses</p>
+                    <h3 id="overviewPickedCount">0</h3>
+                </div>
+
+                <div class="dashboard-stat-card">
+                    <span class="stat-icon">♙</span>
+                    <p>Account Status</p>
+                    <h3 class="status-active">Active</h3>
+                </div>
+            </div>
+
+            <div class="dashboard-panel">
+                <div class="dashboard-panel-heading">
+                    <div>
+                        <h2>Explore Our Courses</h2>
+                        <p>Find a course that matches your career goals.</p>
+                    </div>
+                    <button class="dashboard-text-btn"
+                            onclick="openSection('courses')">
+                        View all →
+                    </button>
+                </div>
+                <div id="overviewCourses" class="dashboard-course-grid"></div>
+            </div>
+
+        </section>
+
+
+        <!-- SEARCH COURSES -->
+        <section id="courses" class="dashboard-section" hidden>
+
+            <div class="dashboard-panel">
+                <div class="dashboard-panel-heading">
+                    <div>
+                        <h2>Search Courses</h2>
+                        <p>Explore available courses and sign up.</p>
+                    </div>
+                </div>
+
+                <div class="course-search-box">
+                    <span>⌕</span>
+                    <input type="search"
+                           id="courseSearch"
+                           placeholder="Search by course name..."
+                           oninput="renderCourses()">
+                </div>
+
+                <div id="courseList" class="dashboard-course-grid"></div>
+                <p id="noCourses" class="dashboard-empty" hidden>
+                    No matching courses found.
+                </p>
+            </div>
+
+        </section>
+
+
+        <!-- PICKED COURSES -->
+        <section id="picked" class="dashboard-section" hidden>
+
+            <div class="dashboard-panel">
+                <div class="dashboard-panel-heading">
+                    <div>
+                        <h2>My Picked Courses</h2>
+                        <p>Courses you have signed up for.</p>
+                    </div>
+                </div>
+
+                <div id="pickedCourseList" class="dashboard-course-grid"></div>
+
+                <div id="noPickedCourses" class="dashboard-empty">
+                    <span>▤</span>
+                    <h3>No courses picked yet</h3>
+                    <p>Search for courses and sign up to see them here.</p>
+                    <button class="dashboard-primary-btn"
+                            onclick="openSection('courses')">
+                        Search Courses
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- EDIT PROFILE -->
+        <section id="profile" class="dashboard-section" hidden>
+
+            <div class="dashboard-panel">
+                <div class="dashboard-panel-heading">
+                    <div>
+                        <h2>Edit Profile</h2>
+                        <p>View and update your personal information.</p>
+                    </div>
+                </div>
+
+                <form method="POST"
+                      action="#"
+                      class="dashboard-form">
+                    {% csrf_token %}
+
+                    <div class="dashboard-form-grid">
+
+                        <div class="dashboard-form-group">
+                            <label>First Name</label>
+                            <input type="text" name="firstname"
+                                   value="{{ profile.firstname|default:'' }}"
+                                   required>
+                        </div>
+
+                        <div class="dashboard-form-group">
+                            <label>Last Name</label>
+                            <input type="text" name="lastname"
+                                   value="{{ profile.lastname|default:'' }}"
+                                   required>
+                        </div>
+
+                        <div class="dashboard-form-group">
+                            <label>Email Address</label>
+                            <input type="email" name="email"
+                                   value="{{ profile.email|default:request.session.user_email }}"
+                                   readonly>
+                        </div>
+
+                        <div class="dashboard-form-group">
+                            <label>Mobile Number</label>
+                            <input type="tel" name="phonenumber"
+                                   value="{{ profile.phonenumber|default:'' }}"
+                                   required>
+                        </div>
+
+                        <div class="dashboard-form-group">
+                            <label>Date of Birth</label>
+                            <input type="date" name="dateofbirth"
+                                   value="{{ profile.dateofbirth|date:'Y-m-d' }}">
+                        </div>
+
+                        <div class="dashboard-form-group">
+                            <label>Gender</label>
+                            <select name="gender">
+                                <option value="">Select Gender</option>
+                                <option value="Male"
+                                    {% if profile.gender == "Male" %}selected{% endif %}>
+                                    Male
+                                </option>
+                                <option value="Female"
+                                    {% if profile.gender == "Female" %}selected{% endif %}>
+                                    Female
+                                </option>
+                                <option value="Other"
+                                    {% if profile.gender == "Other" %}selected{% endif %}>
+                                    Other
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="dashboard-form-group">
+                            <label>Country</label>
+                            <input type="text" name="country"
+                                   value="{{ profile.country|default:'' }}">
+                        </div>
+
+                        <div class="dashboard-form-group">
+                            <label>State</label>
+                            <input type="text" name="state"
+                                   value="{{ profile.state|default:'' }}">
+                        </div>
+
+                        <div class="dashboard-form-group">
+                            <label>City</label>
+                            <input type="text" name="city"
+                                   value="{{ profile.city|default:'' }}">
+                        </div>
+
+                    </div>
+
+                    <button type="submit" class="dashboard-primary-btn">
+                        Save Changes
+                    </button>
+                </form>
+            </div>
+
+        </section>
+
+
+        <!-- CHANGE PASSWORD -->
+        <section id="password" class="dashboard-section" hidden>
+
+            <div class="dashboard-panel dashboard-password-panel">
+                <div class="dashboard-panel-heading">
+                    <div>
+                        <h2>Change Password</h2>
+                        <p>Choose a strong password to protect your account.</p>
+                    </div>
+                </div>
+
+                <form method="POST"
+                      action="#"
+                      class="dashboard-form">
+                    {% csrf_token %}
+
+                    <div class="dashboard-form-group">
+                        <label>Existing Password</label>
+                        <input type="password" name="old_password"
+                               placeholder="Enter existing password"
+                               autocomplete="current-password" required>
+                    </div>
+
+                    <div class="dashboard-form-group">
+                        <label>New Password</label>
+                        <input type="password" name="new_password"
+                               placeholder="Enter new password"
+                               autocomplete="new-password" required>
+                    </div>
+
+                    <div class="dashboard-form-group">
+                        <label>Confirm New Password</label>
+                        <input type="password" name="confirm_password"
+                               placeholder="Confirm new password"
+                               autocomplete="new-password" required>
+                    </div>
+
+                    <p class="dashboard-security-note">
+                        For your security, you will be logged out after your
+                        password is changed.
+                    </p>
+
+                    <button type="submit" class="dashboard-primary-btn">
+                        Update Password
+                    </button>
+                </form>
+            </div>
+
+        </section>
+
+
+        <footer class="dashboard-footer">
+            © 2026 SCOPE INDIA. All Rights Reserved.
+        </footer>
+
+    </main>
+
+
+    <!-- SIGNUP CONFIRMATION -->
+    <div id="signupModal" class="dashboard-modal" hidden>
+        <div class="dashboard-modal-card">
+            <div class="modal-success-icon">✓</div>
+            <h2>Successfully Signed Up!</h2>
+            <p id="signupMessage">You have signed up for this course.</p>
+            <button class="dashboard-primary-btn"
+                    onclick="closeSignupModal()">
+                Continue
+            </button>
+        </div>
+    </div>
+
+
+    <script>
+    const courses = JSON.parse(
+        document.getElementById("course-data").textContent
+    );
+
+    let pickedCourses = [];
+
+    // Keep your existing course rendering functions here.
+
+        const sectionTitles = {
+            overview: "Student Dashboard",
+            courses: "Search Courses",
+            picked: "My Picked Courses",
+            profile: "Edit Profile",
+            password: "Change Password"
+        };
+
+        function showSection(sectionId, button) {
+            document.querySelectorAll(".dashboard-section").forEach(section => {
+                section.hidden = section.id !== sectionId;
+            });
+
+            document.querySelectorAll(".dashboard-menu-item").forEach(item => {
+                item.classList.remove("active");
+            });
+
+            if (button) {
+                button.classList.add("active");
+            } else {
+                const menuButton = document.querySelector(
+                    `.dashboard-menu-item[onclick*="'${sectionId}'"]`
+                );
+                if (menuButton) menuButton.classList.add("active");
+            }
+
+            document.getElementById("pageTitle").textContent =
+                sectionTitles[sectionId];
+
+            if (sectionId === "picked") renderPickedCourses();
+            if (sectionId === "courses") renderCourses();
+
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function openSection(sectionId) {
+            showSection(sectionId, null);
+        }
+
+        function courseCard(course, isPicked) {
+            return `
+                <article class="dashboard-course-card">
+                    <div class="course-card-top">
+                        <span class="course-card-icon">▤</span>
+                        <span class="course-badge">
+                            ${isPicked ? "Signed Up" : "Available"}
+                        </span>
+                    </div>
+                    <h3>${course.name}</h3>
+                    <p class="course-description">${course.description}</p>
+                    <div class="course-details">
+                        <div>
+                            <span>Duration</span>
+                            <strong>${course.duration}</strong>
+                        </div>
+                        <div>
+                            <span>Course Fee</span>
+                            <strong>₹${course.fee.toLocaleString("en-IN")}</strong>
+                        </div>
+                    </div>
+                    ${
+                        isPicked
+                        ? `<button class="dashboard-picked-btn" disabled>
+                               ✓ Signed Up
+                           </button>`
+                        : `<button class="dashboard-primary-btn"
+                                   onclick="signupCourse(${course.id})">
+                               Sign Up for Course
+                           </button>`
+                    }
+                </article>
+            `;
+        }
+
+        function renderCourses() {
+            const search = document.getElementById("courseSearch").value
+                .trim().toLowerCase();
+
+            const filtered = courses.filter(course =>
+                course.name.toLowerCase().includes(search)
+            );
+
+            document.getElementById("courseList").innerHTML =
+                filtered.map(course =>
+                    courseCard(
+                        course,
+                        pickedCourses.some(item => item.id === course.id)
+                    )
+                ).join("");
+
+            document.getElementById("noCourses").hidden = filtered.length > 0;
+        }
+
+        function renderPickedCourses() {
+            document.getElementById("pickedCourseList").innerHTML =
+                pickedCourses.map(course => courseCard(course, true)).join("");
+
+            document.getElementById("noPickedCourses").hidden =
+                pickedCourses.length > 0;
+        }
+
+        function updateCounts() {
+            document.getElementById("pickedCount").textContent =
+                pickedCourses.length;
+            document.getElementById("overviewPickedCount").textContent =
+                pickedCourses.length;
+        }
+
+        function signupCourse(courseId) {
+            const course = courses.find(item => item.id === courseId);
+
+            if (!course || pickedCourses.some(item => item.id === courseId)) {
+                return;
+            }
+
+            pickedCourses.push(course);
+            updateCounts();
+            renderCourses();
+            renderPickedCourses();
+
+            document.getElementById("signupMessage").textContent =
+                `You have successfully signed up for ${course.name}.`;
+
+            document.getElementById("signupModal").hidden = false;
+        }
+
+        function closeSignupModal() {
+            document.getElementById("signupModal").hidden = true;
+        }
+
+        document.getElementById("overviewCourses").innerHTML =
+            courses.slice(0, 3).map(course =>
+                courseCard(course, false)
+            ).join("");
+
+        renderCourses();
+        renderPickedCourses();
+        updateCounts();
+    </script>
+
+</body>
+</html>
